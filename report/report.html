@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrape Report — books.toscrape.com</title>
+<style>
+  :root { --ink:#1b2330; --muted:#5c6773; --line:#e6e9ee; --accent:#2b6cb0; --gold:#d69e2e; --bg:#f7f8fa; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 56px; }
+  header h1 { margin:0 0 4px; font-size: 24px; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .cards { display:flex; gap:16px; flex-wrap:wrap; margin: 24px 0 8px; }
+  .card { flex:1 1 160px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .card .v { font-size:26px; font-weight:600; margin-top:4px; }
+  h2 { font-size:16px; margin:32px 0 12px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); font-size:14px; }
+  th { background:#eef1f5; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  th.num, td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom:none; }
+  .stars { color:var(--gold); letter-spacing:1px; white-space:nowrap; }
+  footer { color:var(--muted); font-size:12px; margin-top:28px; }
+  a { color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Web Scrape Report</h1>
+    <div class="sub">Source: <a href="https://books.toscrape.com/">https://books.toscrape.com/</a> &middot; generated 2026-07-19 02:47:28 UTC</div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="k">Books scraped</div><div class="v">200</div></div>
+    <div class="card"><div class="k">Categories</div><div class="v">12</div></div>
+    <div class="card"><div class="k">Avg price</div><div class="v">£34.92</div></div>
+  </div>
+
+  <h2>Average price by category</h2>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Books</th><th class="num">Avg price</th></tr></thead>
+    <tbody>
+      <tr><td>Childrens</td><td class="num">20</td><td class="num">£36.40</td></tr>
+      <tr><td>Fiction</td><td class="num">20</td><td class="num">£37.70</td></tr>
+      <tr><td>Historical Fiction</td><td class="num">20</td><td class="num">£35.38</td></tr>
+      <tr><td>Mystery</td><td class="num">20</td><td class="num">£32.79</td></tr>
+      <tr><td>Romance</td><td class="num">20</td><td class="num">£31.04</td></tr>
+      <tr><td>Sequential Art</td><td class="num">20</td><td class="num">£32.92</td></tr>
+      <tr><td>Classics</td><td class="num">19</td><td class="num">£36.55</td></tr>
+      <tr><td>Womens Fiction</td><td class="num">17</td><td class="num">£36.79</td></tr>
+      <tr><td>Nonfiction</td><td class="num">15</td><td class="num">£33.61</td></tr>
+      <tr><td>Philosophy</td><td class="num">11</td><td class="num">£33.56</td></tr>
+      <tr><td>Travel</td><td class="num">11</td><td class="num">£39.79</td></tr>
+      <tr><td>Religion</td><td class="num">7</td><td class="num">£32.57</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Top-rated books</h2>
+  <table>
+    <thead><tr><th>Title</th><th>Category</th><th>Rating</th><th class="num">Price</th></tr></thead>
+    <tbody>
+      <tr><td>Walt Disney&#39;s Alice in Wonderland</td><td>Childrens</td><td class="stars" title="5/5">★★★★★</td><td class="num">£12.96</td></tr>
+      <tr><td>Princess Jellyfish 2-in-1 Omnibus, Vol. 01 (Princess Jellyfish 2-in-1 Omnibus #1)</td><td>Sequential Art</td><td class="stars" title="5/5">★★★★★</td><td class="num">£13.61</td></tr>
+      <tr><td>Some Women</td><td>Womens Fiction</td><td class="stars" title="5/5">★★★★★</td><td class="num">£13.73</td></tr>
+      <tr><td>A Gentleman&#39;s Position (Society of Gentlemen #3)</td><td>Romance</td><td class="stars" title="5/5">★★★★★</td><td class="num">£14.75</td></tr>
+      <tr><td>Sophie&#39;s World</td><td>Philosophy</td><td class="stars" title="5/5">★★★★★</td><td class="num">£15.94</td></tr>
+      <tr><td>Thirst</td><td>Fiction</td><td class="stars" title="5/5">★★★★★</td><td class="num">£17.27</td></tr>
+      <tr><td>Voyager (Outlander #3)</td><td>Historical Fiction</td><td class="stars" title="5/5">★★★★★</td><td class="num">£21.07</td></tr>
+      <tr><td>#HigherSelfie: Wake Up Your Life. Free Your Soul. Find Your Tribe.</td><td>Nonfiction</td><td class="stars" title="5/5">★★★★★</td><td class="num">£23.11</td></tr>
+      <tr><td>Chase Me (Paris Nights #2)</td><td>Romance</td><td class="stars" title="5/5">★★★★★</td><td class="num">£25.27</td></tr>
+      <tr><td>What Happened on Beale Street (Secrets of the South Mysteries #2)</td><td>Mystery</td><td class="stars" title="5/5">★★★★★</td><td class="num">£25.37</td></tr>
+    </tbody>
+  </table>
+
+  <footer>Generated by demo-scraper-pipeline &middot; 200 records &middot; polite crawl with retry/backoff &amp; resume support.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+*.log
+.DS_Store
+
+# NOTE: data/ and report/ ARE committed in this demo as sample outputs,
+# so a client can see the result without running anything.
