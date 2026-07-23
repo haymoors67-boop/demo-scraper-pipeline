@@ -2,6 +2,8 @@
 
 A small, production-shaped web-scraping pipeline: it crawls a catalogue **politely**, cleans the data into **CSV + JSON**, and generates a **readable HTML report** (with a headless screenshot). Built in TypeScript on Node.
 
+> **Scope:** a command-line pipeline (crawl → clean → report) — not a long-running server or web app. It runs on demand, writes files, and exits.
+
 > **Demo target:** [books.toscrape.com](https://books.toscrape.com) — a sandbox site built for scraping practice. The same pipeline points at a real client site by changing a few selectors and one environment variable (see [How it adapts to your site](#how-it-adapts-to-your-site)).
 
 **This demo run:** 200 books across 12 categories in ~21 seconds over 13 polite requests — clean CSV/JSON + the report below.
@@ -21,14 +23,33 @@ A small, production-shaped web-scraping pipeline: it crawls a catalogue **polite
 ## Quick start
 
 ```bash
-npm install          # installs dependencies
-npm run scrape       # crawl the site -> data/books.csv + data/books.json
-npm run report       # build report/report.html + report/report.png
+npm install          # install dependencies
+npm test             # run the offline test suite — the acceptance proof (35 tests)
+npm run scrape       # crawl the live practice site -> data/books.csv + data/books.json
+npm run report       # build the report -> report/report.html + report/report.png
 ```
 
 Requires **Node 20+**. That's it — no database, no services.
 
 > The report screenshot uses a headless browser. If you only need the HTML (no PNG) or you're on a minimal server, run `npx playwright install chromium` once, or ignore the screenshot step — the HTML report is generated either way.
+
+---
+
+## Tests
+
+```bash
+npm test            # vitest — 35 tests, fully offline (~4s)
+npm run typecheck   # tsc --noEmit
+```
+
+The suite is **deterministic and offline** — it makes zero network calls, so it runs anywhere (CI, a fresh clone, an aeroplane):
+
+- **Parser** — real captured `books.toscrape.com` HTML fixtures (`tests/fixtures/`) → asserted records, pagination links, and HTML-entity decoding.
+- **CSV / JSON writers** — header + shape, quote/comma/newline escaping, and round-trips through a temp directory on disk.
+- **Aggregation** — a 200-book / 12-category fixture → per-category roll-ups, averages, sorting, and top-rated selection.
+- **Report CLI smoke** — drives the real `report` command end-to-end against a fixture dataset (redirected to a temp dir via `SCRAPER_ROOT`), asserting a valid `report.html` and a clean exit-1 on empty input.
+
+> The **live scrape** (`npm run scrape`, which fetches [books.toscrape.com](https://books.toscrape.com) — a public site built for scraping practice) is a **manual smoke**, deliberately *not* part of the automated suite, which must stay network-free.
 
 ---
 
@@ -81,6 +102,7 @@ src/
   scrape.ts      crawl orchestration, parsing, resume, CSV/JSON export
   report.ts      HTML report generation
   screenshot.ts  headless screenshot of the report
+tests/           vitest suite + captured HTML fixtures (offline)
 data/            output: books.csv, books.json   (sample committed)
 report/          output: report.html, report.png (sample committed)
 ```
@@ -96,6 +118,7 @@ All permissive — safe to use in commercial work.
 | tsx | MIT | run TypeScript directly (dev) |
 | typescript | Apache-2.0 | types (dev) |
 | @types/node | MIT | Node types (dev) |
+| vitest | MIT | test runner (dev) |
 
 ## A note on responsible scraping
 

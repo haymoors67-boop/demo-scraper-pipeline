@@ -4,9 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Polite, resumable web-scraping pipeline → clean CSV + JSON + HTML report. Demo target: books.toscrape.com.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "license": "MIT",
   "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
     "scrape": "tsx src/scrape.ts",
     "report": "tsx src/report.ts",
     "screenshot": "tsx src/screenshot.ts",
@@ -19,6 +24,7 @@
   "devDependencies": {
     "@types/node": "^22.7.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.10"
   }
 }

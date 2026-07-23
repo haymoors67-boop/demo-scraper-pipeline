@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import { pathToFileURL } from "node:url";
 import * as cheerio from "cheerio";
 import { config } from "./config";
 import { logger } from "./logger";
@@ -9,7 +10,7 @@ const RATINGS: Record<string, number> = { One: 1, Two: 2, Three: 3, Four: 4, Fiv
 
 const abs = (base: string, href: string): string => new URL(href, base).toString();
 
-function parsePrice(raw: string): { price: number; currency: string } {
+export function parsePrice(raw: string): { price: number; currency: string } {
   const symbol = raw.match(/[£$€¥]/);
   const num = Number(raw.replace(/[^0-9.]/g, ""));
   return { price: Number.isFinite(num) ? num : 0, currency: symbol ? symbol[0] : "£" };
@@ -45,7 +46,7 @@ async function saveState(s: State): Promise<void> {
 }
 
 /** Category name -> URL, read from the homepage sidebar. */
-function parseCategories(html: string, baseUrl: string): QueueItem[] {
+export function parseCategories(html: string, baseUrl: string): QueueItem[] {
   const $ = cheerio.load(html);
   const out: QueueItem[] = [];
   $("div.side_categories ul li ul li a").each((_, el) => {
@@ -57,7 +58,7 @@ function parseCategories(html: string, baseUrl: string): QueueItem[] {
 }
 
 /** Extract books from one category listing page + its "next" link. */
-function parseListing(html: string, category: string, pageUrl: string): { books: Book[]; nextUrl: string | null } {
+export function parseListing(html: string, category: string, pageUrl: string): { books: Book[]; nextUrl: string | null } {
   const $ = cheerio.load(html);
   const books: Book[] = [];
   $("article.product_pod").each((_, el) => {
@@ -82,7 +83,7 @@ function parseListing(html: string, category: string, pageUrl: string): { books:
   return { books, nextUrl: nextHref ? abs(pageUrl, nextHref) : null };
 }
 
-function toCsv(books: Book[]): string {
+export function toCsv(books: Book[]): string {
   const headers = ["title", "category", "price", "currency", "rating", "availability", "url"];
   const esc = (v: string | number): string => {
     const s = String(v);
@@ -94,9 +95,13 @@ function toCsv(books: Book[]): string {
   return [headers.join(","), ...rows].join("\n") + "\n";
 }
 
+export function toJson(books: Book[]): string {
+  return JSON.stringify(books, null, 2);
+}
+
 async function writeOutputs(books: Book[]): Promise<void> {
   await fs.mkdir(config.paths.dataDir, { recursive: true });
-  await fs.writeFile(config.paths.booksJson, JSON.stringify(books, null, 2));
+  await fs.writeFile(config.paths.booksJson, toJson(books));
   await fs.writeFile(config.paths.booksCsv, toCsv(books));
   logger.info("outputs_written", { json: config.paths.booksJson, csv: config.paths.booksCsv, count: books.length });
 }
@@ -154,8 +159,12 @@ async function main(): Promise<void> {
   });
 }
 
-main().catch((err) => {
-  logger.error("scrape_error", { error: String(err) });
-  void closeBrowser();
-  process.exitCode = 1;
-});
+// Run directly (`npm run scrape`); stays importable (no auto-run) for tests.
+const invokedDirectly = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  main().catch((err) => {
+    logger.error("scrape_error", { error: String(err) });
+    void closeBrowser();
+    process.exitCode = 1;
+  });
+}

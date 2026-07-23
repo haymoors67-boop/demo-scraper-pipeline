@@ -6,6 +6,7 @@
 
 node_modules/
 .cache/
+coverage/
 *.log
 .DS_Store
 

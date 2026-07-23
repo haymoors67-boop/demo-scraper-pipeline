@@ -2,7 +2,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const ROOT = path.resolve(__dirname, "..");
+// Output root — the repo by default; override with SCRAPER_ROOT to relocate all
+// inputs/outputs (used by the offline test suite to write into a temp dir).
+export const ROOT = process.env.SCRAPER_ROOT
+  ? path.resolve(process.env.SCRAPER_ROOT)
+  : path.resolve(__dirname, "..");
 
 /**
  * All knobs are env-overridable so the same pipeline adapts to a client's site

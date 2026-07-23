@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { config } from "./config";
 import { logger } from "./logger";
 import { screenshotHtml } from "./screenshot";
@@ -9,10 +10,22 @@ const escapeHtml = (s: string): string =>
 const money = (n: number, cur: string): string => `${cur}${n.toFixed(2)}`;
 const stars = (n: number): string => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 
-async function main(): Promise<void> {
-  const books = JSON.parse(await fs.readFile(config.paths.booksJson, "utf8")) as Book[];
-  if (books.length === 0) throw new Error("no books in data/books.json — run `npm run scrape` first");
+export interface CatRow {
+  cat: string;
+  count: number;
+  avg: number;
+}
 
+export interface ReportData {
+  total: number;
+  currency: string;
+  overallAvg: number;
+  catRows: CatRow[];
+  topRated: Book[];
+}
+
+/** Pure aggregation over the scraped books: totals, per-category rollup, top-rated. */
+export function aggregate(books: Book[]): ReportData {
   const total = books.length;
   const currency = books[0]?.currency ?? "£";
   const overallAvg = books.reduce((s, b) => s + b.price, 0) / total;
@@ -32,10 +45,16 @@ async function main(): Promise<void> {
     .sort((a, b) => b.rating - a.rating || a.price - b.price || a.title.localeCompare(b.title))
     .slice(0, 10);
 
+  return { total, currency, overallAvg, catRows, topRated };
+}
+
+/** Render the self-contained HTML report from the scraped books. */
+export function renderReport(books: Book[]): string {
+  const { total, currency, overallAvg, catRows, topRated } = aggregate(books);
   const generated = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const host = new URL(config.baseUrl).host;
 
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -104,15 +123,26 @@ async function main(): Promise<void> {
 </body>
 </html>
 `;
+}
 
+async function main(): Promise<void> {
+  const books = JSON.parse(await fs.readFile(config.paths.booksJson, "utf8")) as Book[];
+  if (books.length === 0) throw new Error("no books in data/books.json — run `npm run scrape` first");
+
+  const html = renderReport(books);
   await fs.mkdir(config.paths.reportDir, { recursive: true });
   await fs.writeFile(config.paths.reportHtml, html);
-  logger.info("report_written", { html: config.paths.reportHtml, categories: catRows.length, books: total });
+  const categories = new Set(books.map((b) => b.category)).size;
+  logger.info("report_written", { html: config.paths.reportHtml, categories, books: books.length });
 
   await screenshotHtml(config.paths.reportHtml, config.paths.reportPng);
 }
 
-main().catch((err) => {
-  logger.error("report_error", { error: String(err) });
-  process.exitCode = 1;
-});
+// Run directly (`npm run report`); stays importable (no auto-run) for tests.
+const invokedDirectly = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  main().catch((err) => {
+    logger.error("report_error", { error: String(err) });
+    process.exitCode = 1;
+  });
+}
